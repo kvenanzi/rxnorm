@@ -21,11 +21,11 @@ Part I ended with a list of changes I expected to improve the model. This post t
 4. **The cut-off for automatic acceptance holds when it is chosen on enough data.** In Part I, a cut-off meant to accept only answers that are 99% correct achieved 98.2%. Chosen on six of seven groups and applied to the seventh, it achieved between 98.6% and 99.8%, 99.0% on average, while accepting about half of the names. A cut-off meant for 95% was less consistent, between 92.2% and 96.7%.
 5. **The random seed matters more than Part I estimated.** The seed alone moves accuracy with a standard deviation of 0.45 points, not the 0.1 points that Part I estimated from three runs. The choice of test drugs still has about four times that effect.
 
-In practice, Part I's recipe stays as it is for VA names. The experiment could detect a change of 0.2 points, which is the decrease the strength task caused, so the absence of an improvement means that neither change has an effect of the size I expected, not that the test was too coarse to find one.
+In practice, Part I's method stays as it is for VA names. The experiment could detect a change of 0.2 points, which is the decrease the strength task caused, so the absence of an improvement means that neither change has an effect of the size I expected, not that the test was too coarse to find one.
 
 ## 1. What Part I left open
 
-Part I's final recipe fine-tuned SapBERT ([Liu et al 2021](#references)), a biomedical language model, on pairs of VA names and RxNorm products. It scored 93.1% on the published test set. When I re-drew the division of ingredients into training and test five more times, the same recipe scored 90.7% on average, with a standard deviation of 1.9 points. Across a range of benchmarks, [Bouthillier et al 2021](#references) found that the choice of data split adds more variance than the choice of training seed, and the same held in Part I.
+Part I's final method fine-tuned SapBERT ([Liu et al 2021](#references)), a biomedical language model, on pairs of VA names and RxNorm products. It scored 93.1% on the published test set. When I re-drew the division of ingredients into training and test five more times, the same method scored 90.7% on average, with a standard deviation of 1.9 points. Across a range of benchmarks, [Bouthillier et al 2021](#references) found that the choice of data split adds more variance than the choice of training seed, and the same held in Part I.
 
 So a change that moves accuracy by one point on one division has shown nothing. Every version of the model here is trained on each of the same six divisions ("draws") at two seeds and compared within each draw-and-seed pair, and I report each effect with the number of the twelve pairs in which it was positive and a 95% interval.
 
@@ -107,7 +107,7 @@ The strength task is one extra layer that reads the model's representation of a 
 
 ## 6. Cross-validation, and a model trained on every ingredient
 
-I divided the ingredients into seven folds with the same hash as Part I, arranged so that fold 0 is exactly Part I's published test set. Each of seven models trained on five folds, chose its best epoch (a pass through the training data) on a sixth, and was tested on the seventh, so each trained on 71% of the ingredients, as the published model did. They used the VA-only recipe, without the side task, because neither change had clearly helped on validation.
+I divided the ingredients into seven folds with the same hash as Part I, arranged so that fold 0 is exactly Part I's published test set. Each of seven models trained on five folds, chose its best epoch (a pass through the training data) on a sixth, and was tested on the seventh, so each trained on 71% of the ingredients, as the published model did. They used the VA-only method, without the side task, because neither change had clearly helped on validation.
 
 ![Test accuracy per fold, and the precision of transferred thresholds](figures/kfold.png)
 
@@ -163,7 +163,7 @@ Neither change to training improved the matching of VA names. The FDA names help
 
 For anyone using the model:
 
-- **For VA names**, use the recipe unchanged, or the model trained on every ingredient, [kvenanzi/vandf-rxnorm-biencoder-all](https://huggingface.co/kvenanzi/vandf-rxnorm-biencoder-all), with its expected accuracy of 89.4%.
+- **For VA names**, use the method unchanged, or the model trained on every ingredient, [kvenanzi/vandf-rxnorm-biencoder-all](https://huggingface.co/kvenanzi/vandf-rxnorm-biencoder-all), with its expected accuracy of 89.4%.
 - **For inputs that include FDA label names** or similar long names, training on FDA names as well raised accuracy on them by twelve points with no measurable effect on VA names, and 9,300 of them reached the full gain on the two draws tested.
 - **For automatic acceptance**, a 99% cut-off fit on the cross-validation predictions achieved 98.6% to 99.8% on held-out ingredients while accepting about half the names. At 95%, choose the cut-off on your own data.
 
@@ -205,7 +205,7 @@ The next steps I would try:
 
 ### B. Design and models
 
-- **The recipe.** Part I's final recipe, unchanged: SapBERT fine-tuned with an in-batch contrastive loss, ingredient-matched hard negatives, and a rule that appends RxNorm-style concentrations to the VA string. The settings are explained in the project's [training primer](https://github.com/kvenanzi/rxnorm/blob/main/docs/training-primer.md).
+- **The method.** Part I's final method, unchanged: SapBERT fine-tuned with an in-batch contrastive loss, ingredient-matched hard negatives, and a rule that appends RxNorm-style concentrations to the VA string. The settings are explained in the project's [training primer](https://github.com/kvenanzi/rxnorm/blob/main/docs/training-primer.md).
 - **The grid.** One W&B grid (`sweeps/levers.yaml`): {VA only, VA + MTHSPL} × {no head, strength head} × six draws × seeds 42 and 1, 48 runs on one Colab A100. Selection is on `val/acc@1`. The `val` and `test` keys stay VA-only, and the SPL strings of the same draw are scored under separate keys. Epochs are fixed at four for both data arms.
 - **The controls.** On v1 and v4, seed 42: VA only for sixteen epochs (about the SPL arm's number of optimizer steps), and VA plus 9,300 SPL rows for four epochs (twice the VA arm's steps and about half the SPL arm's).
 - **Analysis.** Paired within (draw, seed), twelve units. Each main effect is the mean of its two simple contrasts within a unit, and the interaction is the double difference; each has a sign count and a t interval over the twelve. Units that share training data are correlated, so such intervals are optimistic ([Nadeau & Bengio 2003](#references)), which is why the sign count is reported with them.
@@ -310,7 +310,7 @@ The next steps I would try:
 | Decision | Reason |
 |---|---|
 | `val/*` and `test/*` remain VA-only | Every published panel, table, and script reads those keys |
-| Epochs fixed at four; a sixteen-epoch control instead | "Same recipe, more data" is the deployment question; the control separates steps from strings |
+| Epochs fixed at four; a sixteen-epoch control instead | "Same method, more data" is the deployment question; the control separates steps from strings |
 | The head is a parameter of the loss module, not the model | The trainer optimizes it, `model.save()` never writes it, and inference is unchanged |
 | The head's initialization seeded separately from the training stream | The two arms of a seed then see identical batches |
 | Rare strengths get no head loss rather than an OTHER class | A class holding a fifth of the rows would train the head toward an uninformative cluster |
@@ -321,7 +321,7 @@ The next steps I would try:
 | Only the all-data model keeps its weights | 48 grid checkpoints would take about 21 GB with no use in the analysis |
 | A separate artifact name for the all-data model | `vandf-rxnorm-biencoder:latest` must keep pointing at the published model |
 | Failed grid cells re-run in make-up sweeps rather than a fresh grid | A finished cell re-run on the same GPU type lands within about 0.001 acc@1 of itself, so a fresh grid would add only noise of that size |
-| The folds train the VA-only arm, without the head (chosen by this rule before any fold ran) | Selection is on validation accuracy, and an effect is credited only when its interval excludes zero. The head lowered validation accuracy on all twelve units; the SPL arm's simple contrast against the VA-only arm was +0.0028 on validation (−0.001 to +0.007, 8 of 12). The VA-only arm is also the recipe that prediction 5 is stated for, and it trains in about a quarter of the SPL arm's time |
+| The folds train the VA-only arm, without the head (chosen by this rule before any fold ran) | Selection is on validation accuracy, and an effect is credited only when its interval excludes zero. The head lowered validation accuracy on all twelve units; the SPL arm's simple contrast against the VA-only arm was +0.0028 on validation (−0.001 to +0.007, 8 of 12). The VA-only arm is also the method that prediction 5 is stated for, and it trains in about a quarter of the SPL arm's time |
 | The all-data model is published in its own repository | Part I and its model card describe the model they measured, at 0.931 on the published test set; the all-data model has no test set of its own |
 
 ### E. Reproduction

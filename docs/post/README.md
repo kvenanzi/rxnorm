@@ -153,13 +153,13 @@ Three-quarters of TF-IDF's errors involved strength. The final model's 128 error
 
 ## 9. How much the test set matters
 
-Every number so far comes from one draw of which ingredients went to test, and one training seed (the number that fixes the order of training examples and other random choices). To see what that hides, I re-drew the split five more times with the same rules and retrained the final recipe on each, and repeated the original split with two more seeds.
+Every number so far comes from one draw of which ingredients went to test, and one training seed (the number that fixes the order of training examples and other random choices). To see what that hides, I re-drew the split five more times with the same rules and retrained the final method on each, and repeated the original split with two more seeds.
 
 ![Val and test acc@1 per split, with the seed repeats](figures/split_seeds.png)
 
-*Figure 5. The final recipe on six draws of the ingredient split (left) and TF-IDF on the same draws (right). Filled markers are seed 42; hollow markers on the v1 row are seeds 1 and 2. The band is the mean ± one standard deviation of test acc@1 over the six splits. Data: `figures/data.json`; runs in W&B group `split-seeds`.*
+*Figure 5. The final method on six draws of the ingredient split (left) and TF-IDF on the same draws (right). Filled markers are seed 42; hollow markers on the v1 row are seeds 1 and 2. The band is the mean ± one standard deviation of test acc@1 over the six splits. Data: `figures/data.json`; runs in W&B group `split-seeds`.*
 
-- **The split mattered more than anything else that varied by chance.** Test accuracy over the six draws averaged 90.7%, with a standard deviation of 1.9 points and a range of 87.4% to 93.1%. The first draw, the one reported above, was the most favourable. Sampling alone would predict a spread of 0.7 points. So the result for this recipe is about 91%, plus or minus about two points.
+- **The split mattered more than anything else that varied by chance.** Test accuracy over the six draws averaged 90.7%, with a standard deviation of 1.9 points and a range of 87.4% to 93.1%. The first draw, the one reported above, was the most favourable. Sampling alone would predict a spread of 0.7 points. So the result for this method is about 91%, plus or minus about two points.
 - **The training seed mattered much less.** Three seeds on the first split gave 93.0%, 93.1%, and 93.2%. [Part II](https://withinnoise.dev/blog/posts/vandf-rxnorm-interventions/) measured the seed's effect over twelve draw-and-seed pairs and found a standard deviation of 0.45 points, about a quarter of the split's.
 - **The top-five rate hardly moved.** It stayed between 97.4% and 98.8% on all six draws, so the case for using the model as a suggestion tool rests on a stable number.
 - **What is hard for TF-IDF is not what is hard for the model.** The two methods' accuracies across the six draws were only weakly related. My interpretation, not tested directly, is that TF-IDF has trouble with unusual notation, and the model with ingredients that have many near-identical products.
@@ -172,7 +172,7 @@ The 3.0-point gain from same-ingredient hard negatives was only about one and a 
 
 ## 10. What could be wrong
 
-- **Six splits, not sixty.** The final recipe and the hard-negative choice were tested on six draws; the baselines, the starting-model and rule comparisons, and the calibration on one. A standard deviation from six draws is known only to within a factor of about two, so "about two points" is approximate.
+- **Six splits, not sixty.** The final method and the hard-negative choice were tested on six draws; the baselines, the starting-model and rule comparisons, and the calibration on one. A standard deviation from six draws is known only to within a factor of about two, so "about two points" is approximate.
 - **VA names only.** Holding out ingredients guards against memorising drugs, not against learning the VA's abbreviations. Another hospital's names are untested here.
 - **Not comparable to RxMap.** RxMap's numbers are for survey strings at the ingredient level; mine are for VA strings at the complete-product level. These are different tasks, and neither result says one system is more accurate than the other.
 - **The cut-off does not transfer exactly.** For the final model, the 99% target reached 98.2% to 98.8% on test. Anyone using a cut-off should choose it again on their own data and expect a similar shortfall.
@@ -185,7 +185,7 @@ A small model, trained in minutes on labels NLM already publishes, matches VA dr
 
 Two lessons would carry to other projects. When a model's errors follow a fixed procedure, such as unit conversion, writing the procedure was more effective than more training. And a starting model trained for a closely related task was worth more than a newer general-purpose one, which was cheap to check: SapBERT trains in about two minutes on a Colab A100. The less welcome lesson is that the first test split gave 93.1%, the highest of six draws that averaged 90.7%, so one split was not enough to report a result.
 
-[Part II](https://withinnoise.dev/blog/posts/vandf-rxnorm-interventions/) tests three changes that this post left open. Seven-fold cross-validation by ingredient gives this recipe an accuracy of 89.4% (95% range 88.9% to 89.9%), and a 99% cut-off chosen on six folds achieves between 98.6% and 99.8% on the seventh. A second training task that predicts strength does not change strength accuracy and lowers overall accuracy by about 0.1 points. The final model matches FDA label names at 70.9%; training on those names raises this to 83.3% and leaves accuracy on VA names unchanged.
+[Part II](https://withinnoise.dev/blog/posts/vandf-rxnorm-interventions/) tests three changes that this post left open. Seven-fold cross-validation by ingredient gives this method an accuracy of 89.4% (95% range 88.9% to 89.9%), and a 99% cut-off chosen on six folds achieves between 98.6% and 99.8% on the seventh. A second training task that predicts strength does not change strength accuracy and lowers overall accuracy by about 0.1 points. The final model matches FDA label names at 70.9%; training on those names raises this to 83.3% and leaves accuracy on VA names unchanged.
 
 ---
 
@@ -268,7 +268,7 @@ Two lessons would carry to other projects. When a model's errors follow a fixed 
   | +hard | plus test VA names that are real drugs with no SCD/SBD, where every answer is wrong (n = 2,254) |
   | +all | plus supplies, devices, and nutrition products (the whole file; about 80% has no answer) |
 
-- **Sweeps:** the first is a full grid over starting model (3) × hard-negative strategy (ingredient-matched, TF-IDF-mined top wrong hit, none beyond the in-batch negatives) × rule (on, off) = 18 runs, one seed each, run as a W&B sweep on a Colab A100, selected on `val/acc@1`. The winner was retrained once locally with an artifact logged, then calibrated; the sweep runs do not log models. The second (`sweeps/negatives_by_split.yaml`) is SapBERT × negatives (3) × rule on × splits v1–v6 = 18 runs on one Colab A100, so every comparison is paired within a split.
+- **Sweeps:** the first is a full grid over starting model (3) × hard-negative strategy (ingredient-matched, TF-IDF-mined top wrong hit, none beyond the in-batch negatives) × rule (on, off) = 18 runs, one seed each, run as a W&B sweep on a Colab A100, selected on `val/acc@1`. The best run was retrained once locally with an artifact logged, then calibrated; the sweep runs do not log models. The second (`sweeps/negatives_by_split.yaml`) is SapBERT × negatives (3) × rule on × splits v1–v6 = 18 runs on one Colab A100, so every comparison is paired within a split.
 
 ### C. Full results
 
@@ -343,7 +343,7 @@ Mean validation acc@1 by level: starting model SapBERT 0.855, bge-small 0.769, M
 
 Top-1 ingredient accuracy is 0.983 for both MiniLM and the final model. An earlier reading of the final model's errors as "over half strength" was the MiniLM mix; the recomputed split is 46 / 43 / 31 / 25 of 128.
 
-**Split and seed variance** (14 September, `12_split_seeds.py`). Five more salts (`rxnorm-2026-09-08-v2` … `-v6`), same 70/15/15 rule by ingredient and same `mixed` exclusion; the final recipe on each at seed 42, plus v1 at seeds 1 and 2. Eight runs on the GTX 1070, about 20 minutes each, W&B group `split-seeds`, no model artifacts. The v1 × seed 42 run reproduced the published run to the third decimal (0.931 / 0.984). TF-IDF was scored on the same six splits as a measure of each draw's difficulty that involves no training. Because a few ingredients carry dozens of products, the draws differ in size by hundreds of pairs.
+**Split and seed variance** (14 September, `12_split_seeds.py`). Five more salts (`rxnorm-2026-09-08-v2` … `-v6`), same 70/15/15 rule by ingredient and same `mixed` exclusion; the final method on each at seed 42, plus v1 at seeds 1 and 2. Eight runs on the GTX 1070, about 20 minutes each, W&B group `split-seeds`, no model artifacts. The v1 × seed 42 run reproduced the published run to the third decimal (0.931 / 0.984). TF-IDF was scored on the same six splits as a measure of each draw's difficulty that involves no training. Because a few ingredients carry dozens of products, the draws differ in size by hundreds of pairs.
 
 | Split | Pairs train / val / test / mixed | val acc@1 | test acc@1 | val − test | test recall@5 | TF-IDF test acc@1 |
 |---|---|---|---|---|---|---|
@@ -406,7 +406,7 @@ With six pairs, six of six is the only sign count that reaches p < 0.05. The +3.
 | Best epoch by `val/acc@1`; test scored once | Validation picks, test reports |
 | Abstention thresholds chosen on val, applied to test | Coverage computed on test itself would overstate the result |
 | Three abstention populations reported | Which strings count changes the answer; report all rather than pick the most favourable |
-| Sweep runs log no model artifacts; winner retrained once | 18 artifacts of 0.1–0.4 GB would serve no purpose |
+| Sweep runs log no model artifacts; the best run retrained once | 18 artifacts of 0.1–0.4 GB would serve no purpose |
 | Each model directory carries `train_config.json` | Inference must preprocess exactly as training did |
 | Calibration ships as `calibration.json`, reimplemented in `infer.py` | No sklearn pickle in a public model repo; the layer is four numbers |
 | Weights Apache-2.0; dataset `license: other` with the NLM licence linked | SapBERT is Apache-2.0; UMLS category 0 is not an SPDX licence |
